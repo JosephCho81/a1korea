@@ -6,6 +6,13 @@
 <title>㈜한국에이원</title>
 <meta name="description" content="㈜한국에이원 — 원자재 사업부(제강 원료 종합상사)와 소모품 사업부(니트릴 · 라텍스 글러브).">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css">
+<!-- PC 3D 스크립트: 문서 읽는 동안 미리 받음(모바일은 사진이라 안 받음). 실행 순서는 아래 loadScript가 이 순서대로 -->
+<link rel="preload" as="script" media="(min-width: 769px)" href="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js">
+<link rel="preload" as="script" media="(min-width: 769px)" href="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/utils/BufferGeometryUtils.js">
+<link rel="preload" as="script" media="(min-width: 769px)" href="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js">
+<link rel="preload" as="script" media="(min-width: 769px)" href="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js">
+<link rel="preload" as="script" media="(min-width: 769px)" href="/main/js/steel-line.js">
+<link rel="preload" as="script" media="(min-width: 769px)" href="/hub/js/glove-line.js">
 <style>
 :root{--night:#0B0D10;--bone:#EEF0F1;--mist:#BFC4C9;--fog:#8B929A;--ember:#FF7A2A;--cobalt:#5B8DEF;--sans:'SUIT Variable',SUIT,-apple-system,'Malgun Gothic',sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -112,26 +119,26 @@ h2{font-size:clamp(32px,3.6vw,56px);font-weight:800;letter-spacing:-.045em;line-
 <script>
 // 모바일은 3D 대신 사진 한 장씩 (가볍고 화질이 좋다)
 const mob = matchMedia('(max-width: 768px)').matches;
-const loadScript = src => new Promise((ok, fail) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = fail; document.head.appendChild(el); });
+// 3D 스크립트는 한꺼번에 받고(async=false → 넣은 순서대로 실행) 장면은 하나씩 만들어 먼저 된 쪽부터 보이게
+const loadScript = src => new Promise((ok, fail) => { const el = document.createElement('script'); el.src = src; el.async = false; el.onload = ok; el.onerror = fail; document.head.appendChild(el); });
+const nextPaint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 if (mob) {
   document.getElementById('glRaw').style.background = '#000 url(/hub/img/m-raw.jpg) center/cover';
   document.getElementById('glGlove').style.background = '#000 url(/hub/img/m-glove.jpg) center/cover';
 } else {
-  const T = 'https://cdn.jsdelivr.net/npm/three@0.147.0/';
-  loadScript(T + 'build/three.min.js')
-    .then(() => Promise.all([T + 'examples/js/utils/BufferGeometryUtils.js', T + 'examples/js/environments/RoomEnvironment.js', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js'].map(loadScript)))
-    .then(() => Promise.all(['/main/js/steel-line.js', '/hub/js/glove-line.js'].map(loadScript)))
-    .then(() => {
-      // 두 라인 모두 잘리지 않고 칸 안에 통째로 보이게
-      const steel = SteelLine.mount(document.getElementById('glRaw'), null, { view: { t: [6, 2, 4], size: 94, fx: 0.5, fy: 0.76 } });
-      const glove = GloveLine.mount(document.getElementById('glGlove'), { view: { t: [1.2, 1.6, -0.4], size: 35, fx: 0.5, fy: 0.68 } });
-      document.querySelector('.glove').addEventListener('mouseenter', () => glove.setSpeed(1.8));
-      document.querySelector('.glove').addEventListener('mouseleave', () => glove.setSpeed(1));
-      const fits = [[steel, 'glRaw'], [glove, 'glGlove']].map(([line, id]) => { const el = document.getElementById(id); return () => fitScene(line, el, el.parentNode.querySelector('.content')); });
-      const fitAll = () => fits.forEach(f => f());
-      let raf = 0; addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fitAll); });
-      fitAll(); if (document.fonts) document.fonts.ready.then(fitAll);
-    });
+  Promise.all([...document.querySelectorAll('link[rel=preload][as=script]')].map(l => loadScript(l.href))).then(async () => {
+    const lines = [], fitAll = () => lines.forEach(f => f());
+    const add = (line, id, base) => { const el = document.getElementById(id), f = () => fitScene(line, el, el.parentNode.querySelector('.content'), base); lines.push(f); f(); };
+    // base = 예전 고정 크기(size). 이보다 작게 줄이지 않는 게 기본이고, 글자에 닿으면 비키기부터 한다
+    add(SteelLine.mount(document.getElementById('glRaw'), null, { view: { t: [6, 2, 4], size: 94, fx: 0.5, fy: 0.76 } }), 'glRaw', 94);
+    await nextPaint();
+    const glove = GloveLine.mount(document.getElementById('glGlove'), { view: { t: [1.2, 1.6, -0.4], size: 35, fx: 0.5, fy: 0.68 } });
+    add(glove, 'glGlove', 35);
+    document.querySelector('.glove').addEventListener('mouseenter', () => glove.setSpeed(1.8));
+    document.querySelector('.glove').addEventListener('mouseleave', () => glove.setSpeed(1));
+    let raf = 0; addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fitAll); });
+    if (document.fonts) document.fonts.ready.then(fitAll);
+  });
 }
 
 // 오늘 한 줄: vercel.json이 /hub/news/* 를 각 뉴스 사이트 /api/get-report 로 넘겨 준다. 실패하면 이름만 보인다
@@ -145,10 +152,12 @@ document.querySelectorAll('.hn[data-feed]').forEach(a => {
   }).catch(() => {});
 });
 
-// 3D 장면을 글자에 닿지 않는 만큼 최대로 키워 칸 아래에 앉힌다.
+// 3D 장면 배치: 예전 크기(base)를 지키고, 글자에 닿으면 오른쪽 · 아래로 비킨다. 그래도 닿을 때만 줄인다.
 // 고정 fy로 두면 글자(고정 px)와 장면(높이 비례)이 화면 높이에 따라 겹치거나 아래가 빈다.
 // 테두리 상자가 아닌 실제 꼭짓점으로 검사해야 아이소메트릭 장면의 빈 위쪽 모서리를 글자 밑에 쓸 수 있다
-const FIT = { bottom: 36, side: 40, header: 80, gap: 18 };
+const FIT = { bottom: 20, side: 24, gap: 14, minK: 0.8 };
+// [a: 가로 남는 폭 중 오른쪽으로 비키는 비율, d: 아래 가장자리 밖으로 내리는 비율(장면 높이 대비, 앞 모서리만 살짝 잘림)]
+const FIT_MOVES = [[0.5, 0], [0.7, 0], [0.5, 0.06], [0.85, 0], [0.7, 0.06], [1, 0], [0.85, 0.1], [1, 0.1]];
 function scenePoints(line) {
   // 카메라 화면 기준(타깃에서 오른쪽 · 위) 좌표, 월드 단위
   const m = new THREE.Matrix4().lookAt(line.camDir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0));
@@ -171,30 +180,34 @@ function scenePoints(line) {
   });
   return { xs, ys, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
 }
-function fitScene(line, el, content) {
+function fitScene(line, el, content, base) {
   const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
   const P = line.pts || (line.pts = scenePoints(line)), dx = P.x1 - P.x0, dy = P.y1 - P.y0, o = el.getBoundingClientRect();
   const rects = [...content.querySelectorAll('.tag,h2,.sub,.btns')].map(n => n.getBoundingClientRect()).filter(q => q.height)
     .map(q => [q.left - o.left - FIT.gap, q.right - o.left + FIT.gap, q.bottom - o.top + FIT.gap]);
-  // 아래 여백에 맞춰 놓았을 때 꼭짓점이 글자 칸(위로는 무한) 안에 들어가는지. a = 가로 남는 폭 중 오른쪽으로 비키는 비율
-  const aw = w - 2 * FIT.side, place = (k, a) => [FIT.side + (aw - dx * k) * a, h - FIT.bottom - dy * k];
-  const clear = (k, a) => {
-    const [sx, sy] = place(k, a);
+  const aw = w - 2 * FIT.side;
+  const place = (k, [a, d]) => [FIT.side + (aw - dx * k) * a, h - FIT.bottom - dy * k * (1 - d)];
+  const clear = (k, mv) => {
+    const [sx, sy] = place(k, mv);
     for (let i = 0; i < P.xs.length; i++) {
       const px = sx + (P.xs[i] - P.x0) * k, py = sy + (P.y1 - P.ys[i]) * k;
       for (const [l, r, bt] of rects) if (px > l && px < r && py < bt) return false;
     }
     return true;
   };
-  const kMax = Math.min(aw / dx, (h - FIT.bottom - FIT.header) / dy);
-  const best = a => { if (clear(kMax, a)) return kMax; let lo = kMax * 0.3, hi = kMax; for (let n = 0; n < 14; n++) { const mid = (lo + hi) / 2; if (clear(mid, a)) lo = mid; else hi = mid; } return lo; };
-  // 가운데가 기본, 글자(왼쪽)를 피해 오른쪽으로 비켜야 8% 넘게 커질 때만 비킨다
-  let a = 0.5, k = best(0.5);
-  for (const t of [0.75, 1]) { const kt = best(t); if (kt > k * 1.08) { a = t; k = kt; } }
-  let [sx, sy] = place(k, a);
-  // 글자 아래 남는 자리보다 장면이 작으면 그 자리의 세로 가운데로 (아래에 붙이면 위가 빈다)
+  const move = k => FIT_MOVES.find(mv => clear(k, mv));
+  // 예전 크기, 단 칸 폭은 넘지 않게
+  const k0 = Math.min(aw / dx, h / base);
+  let k = k0, mv = move(k);
+  if (!mv) { // 비켜도 닿으면 그때만 줄이되 minK 아래로는 안 줄임(그땐 글자와 조금 겹쳐도 크기 우선)
+    let lo = k0 * FIT.minK, hi = k0;
+    for (let n = 0; n < 12; n++) { const mid = (lo + hi) / 2; if (move(mid)) lo = mid; else hi = mid; }
+    k = lo; mv = move(k) || [1, 0.1];
+  }
+  let [sx, sy] = place(k, mv);
+  // 글자 아래 자리보다 장면이 작으면 그 자리의 세로 가운데로 (아래에 붙이면 위가 빈다)
   const textBottom = Math.max(...rects.map(q => q[2]));
-  if (sy > textBottom) sy = (textBottom + h - FIT.bottom - dy * k) / 2;
+  if (mv[1] === 0 && sy > textBottom) sy = (textBottom + h - FIT.bottom - dy * k) / 2;
   line.setView({ size: h / k, fx: (sx - P.x0 * k) / w, fy: (sy + P.y1 * k) / h });
 }
 
