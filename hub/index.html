@@ -42,9 +42,20 @@ h2{font-size:clamp(32px,3.6vw,56px);font-weight:800;letter-spacing:-.045em;line-
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .enter{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;font-size:14px;font-weight:700;border-radius:2px}
 .raw .enter{background:var(--ember);color:#160800}.glove .enter{background:var(--cobalt);color:#050b1a}
-.news{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.22);border-radius:2px;color:var(--mist)}
-.news i{width:6px;height:6px;border-radius:50%;animation:live 1.6s ease-in-out infinite}
-.raw .news i{background:var(--ember)}.glove .news i{background:var(--cobalt)}
+/* 시장 뉴스: 각 사업부 화면의 오른쪽 위 (원자재는 경계선 바로 왼쪽). 3D와 겹치지 않게 맨 위 줄에 둔다 */
+.hnews{position:absolute;inset:0;pointer-events:none}
+.hn{position:absolute;top:21px;display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:13px;color:var(--mist);text-decoration:none;pointer-events:auto;background:rgba(11,13,16,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:2px;transition:background .2s,border-color .2s}
+.hn:hover{background:rgba(11,13,16,.88);border-color:rgba(255,255,255,.35)}
+.raw-n{right:calc(50% + 24px);max-width:calc(50% - 280px)}
+.glove-n{right:40px;max-width:calc(50% - 80px)}
+.hn i{flex:none;width:7px;height:7px;border-radius:50%;animation:live 1.6s ease-in-out infinite}
+.raw-n i{background:var(--ember)}.glove-n i{background:var(--cobalt)}
+.hn b{flex:none;font-weight:800;color:var(--bone)}
+.hn em{flex:none;font-style:normal;font-size:12px;color:var(--fog)}
+.hn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hn em:empty,.hn span:empty{display:none}
+.hn u{flex:none;text-decoration:none;color:var(--bone)}
+@media (max-width:1100px){.raw-n em,.raw-n span{display:none}}
 @keyframes live{50%{opacity:.25}}
 :focus-visible{outline:2px solid var(--bone);outline-offset:3px}
 
@@ -56,12 +67,22 @@ h2{font-size:clamp(32px,3.6vw,56px);font-weight:800;letter-spacing:-.045em;line-
   .divider{left:0;right:0;width:auto;top:50%;bottom:auto;height:6px;margin:-3px 0 0}
   h2{font-size:clamp(26px,7.4vw,38px)}
   .more{grid-template-rows:1fr}.sub{display:none}.btns{margin-top:14px}
+  .stage{top:0;bottom:92px;height:auto}
+  .divider{top:calc((100% - 92px) / 2)}
+  .hnews{position:fixed;inset:auto 0 0 0;height:92px;display:flex;flex-direction:column;background:var(--night);border-top:1px solid rgba(255,255,255,.1)}
+  .hn{position:static;flex:1;max-width:none;padding:0 20px;border:0;border-radius:0;background:none}
+  .hn + .hn{border-top:1px solid rgba(255,255,255,.08)}
+  .hn em{display:none}
+  .raw-n span{display:block}
 }
 @media (prefers-reduced-motion:reduce){.panel,.divider,.more{transition:none}}
 </style>
 </head>
 <body>
-<header class="header"><div class="logo"><img src="/hub/img/a1-logo.png" alt="">㈜한국에이원</div><small>사업 부문 선택</small></header>
+<header class="header"><div class="logo"><img src="/hub/img/a1-logo.png" alt="">㈜한국에이원</div><nav class="hnews" aria-label="시장 뉴스">
+  <a class="hn raw-n" href="https://news.a1kor.com" data-feed="/hub/news/raw"><i></i><b>원자재 시장 뉴스</b><em></em><span></span><u>↗</u></a>
+  <a class="hn glove-n" href="https://market.a1kor.com" data-feed="/hub/news/glove"><i></i><b>글러브 시장 뉴스</b><em></em><span></span><u>↗</u></a>
+</nav></header>
 <div class="divider"></div>
 <main class="stage">
   <section class="panel raw" data-href="https://material.a1kor.com">
@@ -71,7 +92,7 @@ h2{font-size:clamp(32px,3.6vw,56px);font-weight:800;letter-spacing:-.045em;line-
       <h2>제강 원료<br>종합상사</h2>
       <div class="more"><div>
         <p class="sub">탈산제 · 가탄제 · 합금철 · 알루미늄 원료를 생산공장과 직접 계약해 포스코 · 현대제철 · 동국제강 · 세아베스틸에 공급합니다.</p>
-        <div class="btns"><button class="enter" data-go="https://material.a1kor.com">사이트 입장 →</button><button class="news" data-go="https://news.a1kor.com"><i></i>원자재 시장 뉴스 ↗</button></div>
+        <div class="btns"><button class="enter" data-go="https://material.a1kor.com">사이트 입장 →</button></div>
       </div></div>
     </div>
   </section>
@@ -82,7 +103,7 @@ h2{font-size:clamp(32px,3.6vw,56px);font-weight:800;letter-spacing:-.045em;line-
       <h2>니트릴 · 라텍스<br>글러브</h2>
       <div class="more"><div>
         <p class="sub">니트릴 · 라텍스 · 비닐 장갑을 제조사에서 직접 받아 산업용 · 의료용으로 공급합니다.</p>
-        <div class="btns"><button class="enter" data-go="https://glove.a1kor.com">사이트 입장 →</button><button class="news" data-go="https://market.a1kor.com"><i></i>글러브 시장 뉴스 ↗</button></div>
+        <div class="btns"><button class="enter" data-go="https://glove.a1kor.com">사이트 입장 →</button></div>
       </div></div>
     </div>
   </section>
@@ -108,6 +129,17 @@ if (mob) {
       document.querySelector('.glove').addEventListener('mouseleave', () => glove.setSpeed(1));
     });
 }
+
+// 오늘 한 줄: vercel.json이 /hub/news/* 를 각 뉴스 사이트 /api/get-report 로 넘겨 준다. 실패하면 이름만 보인다
+document.querySelectorAll('.hn[data-feed]').forEach(a => {
+  fetch(a.dataset.feed).then(r => r.ok ? r.json() : null).then(d => {
+    const line = d && d.brief && typeof d.brief.one_liner === 'string' ? d.brief.one_liner.trim().slice(0, 80) : '';
+    if (!line) return;
+    a.querySelector('span').textContent = line;
+    const m = typeof d.date === 'string' && d.date.match(/^\d{4}-(\d{2})-(\d{2})$/);
+    if (m) a.querySelector('em').textContent = m[1] + '.' + m[2];
+  }).catch(() => {});
+});
 
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); location.href = b.dataset.go; }));
 document.querySelectorAll('.panel').forEach(p => p.addEventListener('click', () => { location.href = p.dataset.href; }));

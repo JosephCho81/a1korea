@@ -41,6 +41,14 @@
       "destination": "/main/$1"
     },
     {
+      "source": "/hub/news/raw",
+      "destination": "https://news.a1kor.com/api/get-report"
+    },
+    {
+      "source": "/hub/news/glove",
+      "destination": "https://market.a1kor.com/api/get-report"
+    },
+    {
       "source": "/",
       "destination": "/hub/index.html"
     },

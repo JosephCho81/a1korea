@@ -16,6 +16,7 @@
 - 제강 3D는 사본 없이 `/main/js/steel-line.js`를 직접 불러옴. `mount(el, null, { view })`로 라벨 없이 한 장면 고정
 - `js/glove-line.js` — 니트릴 딥핑 라인(2026-11-25 상세화: 틀 세척 4조 → 응고제 → 건조 → 니트릴 2회 → 겔화 → 예비 세척 → 비딩 → 경화 오븐 → 후 세척 → 공기 탈형 → 검사 · 자동 포장 → 팔레트, 뒤쪽 배합실 · 배관 랙). 담금조 위치는 `DIP` 배열, 틀 색 변화는 `coatAt()`. **samples/js에 같은 사본** — 시안은 `samples/glove-3d-compare.html`. 상자 디자인은 `boxMaterials()` (Glovetree 파랑 · 검정 · 오트밀, `glove/img/box-*.jpg` 실물 기준)
   - 2026-11-25: 도는 틀 수 `NF`(PC 22 · 모바일 18 — 많아 보여 줄임, 더 줄이면 담금조가 자주 빔). 지게차는 빈 채로 들어가 포장 팔레트(`cargo`)를 들고 후진 → 다시 내려놓는 반복, 동작 구간은 `FK_KEYS`
+- 시장 뉴스(2026-11-29): 맨 위 줄 `.hnews` — 원자재 뉴스는 왼쪽 화면 오른쪽 위(경계선 옆), 글러브 뉴스는 오른쪽 위. 모바일은 화면 맨 아래 두 줄 띠. 오늘 한 줄(`brief.one_liner`)은 `vercel.json`이 `/hub/news/raw`·`/hub/news/glove`를 news·market의 `/api/get-report`로 넘겨 받아옴(두 API는 다른 도메인 직접 호출 불가). 실패하면 이름만. 로컬 서버에선 이 경로가 없어 이름만 보이는 게 정상
 - `img/a1-logo.png` — 로고
 - 경로는 절대경로(`/hub/js/...`)라 file://로는 안 열림 → 확인은 http 서버나 `samples/hub-lr2.html`(상대경로 사본)
 
