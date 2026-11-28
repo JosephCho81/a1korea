@@ -497,7 +497,12 @@
       renderer.render(scene, cam); started = true;
     })();
 
-    return { setSpeed(v) { gsap.to(state, { speed: v, duration: 0.6 }); } };
+    // scene · camDir · target · setView: 허브가 칸의 남는 자리에 장면을 맞출 때 쓴다
+    return {
+      setSpeed(v) { gsap.to(state, { speed: v, duration: 0.6 }); },
+      scene, camDir, get target() { return cur.t; },
+      setView(v) { Object.assign(cur, v); }
+    };
   }
 
   window.GloveLine = { mount };

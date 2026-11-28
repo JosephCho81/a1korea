@@ -1,6 +1,6 @@
 /* 아이소메트릭 제강 · 알루미늄 합금 라인 — 공정마다 어떤 원료가 들어가는지 보여준다.
    필요: three r147 + examples/js BufferGeometryUtils · RoomEnvironment
-   SteelLine.mount(container, labelLayer) → { focus(i), steps, active } */
+   SteelLine.mount(container, labelLayer) → { focus(i), steps, active, scene, camDir, target, setView({ size, fx, fy }) } */
 (function () {
   const PI = Math.PI;
   function hash(n) { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
@@ -770,7 +770,12 @@
     })();
 
     focus(0);
-    return { focus, steps: steps.length, get active() { return activeStep; } };
+    // scene · camDir · target · setView: 허브가 칸의 남는 자리에 장면을 맞출 때만 쓴다
+    return {
+      focus, steps: steps.length, get active() { return activeStep; },
+      scene, camDir, get target() { return [cur.tx, cur.ty, cur.tz]; },
+      setView(v) { gsap.killTweensOf(cur); Object.assign(cur, v); }
+    };
   }
 
   window.SteelLine = { mount };

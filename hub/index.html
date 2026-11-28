@@ -123,10 +123,14 @@ if (mob) {
     .then(() => Promise.all(['/main/js/steel-line.js', '/hub/js/glove-line.js'].map(loadScript)))
     .then(() => {
       // 두 라인 모두 잘리지 않고 칸 안에 통째로 보이게
-      SteelLine.mount(document.getElementById('glRaw'), null, { view: { t: [6, 2, 4], size: 94, fx: 0.5, fy: 0.76 } });
+      const steel = SteelLine.mount(document.getElementById('glRaw'), null, { view: { t: [6, 2, 4], size: 94, fx: 0.5, fy: 0.76 } });
       const glove = GloveLine.mount(document.getElementById('glGlove'), { view: { t: [1.2, 1.6, -0.4], size: 35, fx: 0.5, fy: 0.68 } });
       document.querySelector('.glove').addEventListener('mouseenter', () => glove.setSpeed(1.8));
       document.querySelector('.glove').addEventListener('mouseleave', () => glove.setSpeed(1));
+      const fits = [[steel, 'glRaw'], [glove, 'glGlove']].map(([line, id]) => { const el = document.getElementById(id); return () => fitScene(line, el, el.parentNode.querySelector('.content')); });
+      const fitAll = () => fits.forEach(f => f());
+      let raf = 0; addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fitAll); });
+      fitAll(); if (document.fonts) document.fonts.ready.then(fitAll);
     });
 }
 
@@ -140,6 +144,59 @@ document.querySelectorAll('.hn[data-feed]').forEach(a => {
     if (m) a.querySelector('em').textContent = m[1] + '.' + m[2];
   }).catch(() => {});
 });
+
+// 3D 장면을 글자에 닿지 않는 만큼 최대로 키워 칸 아래에 앉힌다.
+// 고정 fy로 두면 글자(고정 px)와 장면(높이 비례)이 화면 높이에 따라 겹치거나 아래가 빈다.
+// 테두리 상자가 아닌 실제 꼭짓점으로 검사해야 아이소메트릭 장면의 빈 위쪽 모서리를 글자 밑에 쓸 수 있다
+const FIT = { bottom: 36, side: 40, header: 80, gap: 18 };
+function scenePoints(line) {
+  // 카메라 화면 기준(타깃에서 오른쪽 · 위) 좌표, 월드 단위
+  const m = new THREE.Matrix4().lookAt(line.camDir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0));
+  const r = new THREE.Vector3().setFromMatrixColumn(m, 0), u = new THREE.Vector3().setFromMatrixColumn(m, 1);
+  const t = new THREE.Vector3(...line.target), v = new THREE.Vector3(), b = new THREE.Box3(), im = new THREE.Matrix4();
+  const xs = [], ys = [], add = () => { v.sub(t); xs.push(v.dot(r)); ys.push(v.dot(u)); };
+  line.scene.updateMatrixWorld();
+  line.scene.traverse(o => {
+    if (!o.isMesh || !o.visible) return;
+    if (o.isInstancedMesh) {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      for (let n = 0; n < o.count; n++) {
+        o.getMatrixAt(n, im); im.premultiply(o.matrixWorld); b.copy(o.geometry.boundingBox).applyMatrix4(im);
+        for (let i = 0; i < 8; i++) { v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z); add(); }
+      }
+      return;
+    }
+    const pos = o.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / 4000));
+    for (let i = 0; i < pos.count; i += step) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); add(); }
+  });
+  return { xs, ys, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+}
+function fitScene(line, el, content) {
+  const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+  const P = line.pts || (line.pts = scenePoints(line)), dx = P.x1 - P.x0, dy = P.y1 - P.y0, o = el.getBoundingClientRect();
+  const rects = [...content.querySelectorAll('.tag,h2,.sub,.btns')].map(n => n.getBoundingClientRect()).filter(q => q.height)
+    .map(q => [q.left - o.left - FIT.gap, q.right - o.left + FIT.gap, q.bottom - o.top + FIT.gap]);
+  // 아래 여백에 맞춰 놓았을 때 꼭짓점이 글자 칸(위로는 무한) 안에 들어가는지. a = 가로 남는 폭 중 오른쪽으로 비키는 비율
+  const aw = w - 2 * FIT.side, place = (k, a) => [FIT.side + (aw - dx * k) * a, h - FIT.bottom - dy * k];
+  const clear = (k, a) => {
+    const [sx, sy] = place(k, a);
+    for (let i = 0; i < P.xs.length; i++) {
+      const px = sx + (P.xs[i] - P.x0) * k, py = sy + (P.y1 - P.ys[i]) * k;
+      for (const [l, r, bt] of rects) if (px > l && px < r && py < bt) return false;
+    }
+    return true;
+  };
+  const kMax = Math.min(aw / dx, (h - FIT.bottom - FIT.header) / dy);
+  const best = a => { if (clear(kMax, a)) return kMax; let lo = kMax * 0.3, hi = kMax; for (let n = 0; n < 14; n++) { const mid = (lo + hi) / 2; if (clear(mid, a)) lo = mid; else hi = mid; } return lo; };
+  // 가운데가 기본, 글자(왼쪽)를 피해 오른쪽으로 비켜야 8% 넘게 커질 때만 비킨다
+  let a = 0.5, k = best(0.5);
+  for (const t of [0.75, 1]) { const kt = best(t); if (kt > k * 1.08) { a = t; k = kt; } }
+  let [sx, sy] = place(k, a);
+  // 글자 아래 남는 자리보다 장면이 작으면 그 자리의 세로 가운데로 (아래에 붙이면 위가 빈다)
+  const textBottom = Math.max(...rects.map(q => q[2]));
+  if (sy > textBottom) sy = (textBottom + h - FIT.bottom - dy * k) / 2;
+  line.setView({ size: h / k, fx: (sx - P.x0 * k) / w, fy: (sy + P.y1 * k) / h });
+}
 
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); location.href = b.dataset.go; }));
 document.querySelectorAll('.panel').forEach(p => p.addEventListener('click', () => { location.href = p.dataset.href; }));
