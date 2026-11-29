@@ -580,7 +580,7 @@
       { k: 'out', text: 'ADC12 합금 잉곳', p: [22.7, 1.6, AZ + 1.4], step: 7 }
     ] : []).map(l => {
       const el = document.createElement('div');
-      el.className = 'sl-label sl-' + l.k; el.textContent = l.text;
+      el.className = 'sl-label sl-' + l.k; el.textContent = l.text; el.dataset.step = l.step;
       labelLayer.appendChild(el);
       return Object.assign(l, { el, v: new THREE.Vector3(...l.p) });
     });
@@ -763,7 +763,8 @@
         if (!l.half) l.half = l.el.offsetWidth / 2;
         const x = Math.min(w - l.half - 8, Math.max(l.half + 8, (v.x * 0.5 + 0.5) * w)), y = (-v.y * 0.5 + 0.5) * h + (l.dy || 0);
         // 왼쪽(모바일은 아래쪽) 설명 문구 영역에 들어간 라벨은 숨긴다
-        l.el.style.opacity = (labelsOff || (mob ? y > h * 0.56 : x - l.half < w * 0.36)) ? '0' : '';
+        const hide = labelsOff || (mob ? y > h * 0.56 : x - l.half < w * 0.36);
+        l.el.style.opacity = hide ? '0' : ''; l.el.style.pointerEvents = hide ? 'none' : '';
         l.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
         l.el.style.visibility = (v.x < -1.1 || v.x > 1.1 || v.y < -1.1 || v.y > 1.1) ? 'hidden' : 'visible';
       });

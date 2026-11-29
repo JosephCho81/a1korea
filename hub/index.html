@@ -14,7 +14,7 @@
 <link rel="preload" as="script" media="(min-width: 769px)" href="/main/js/steel-line.js">
 <link rel="preload" as="script" media="(min-width: 769px)" href="/hub/js/glove-line.js">
 <style>
-:root{--night:#0B0D10;--bone:#EEF0F1;--mist:#BFC4C9;--fog:#8B929A;--ember:#FF7A2A;--cobalt:#5B8DEF;--sans:'SUIT Variable',SUIT,-apple-system,'Malgun Gothic',sans-serif}
+:root{--night:#0B0D10;--bone:#EEF0F1;--mist:#BFC4C9;--fog:#8B929A;--ember:#FF7A2A;--cobalt:#5B8DEF;--pill:99px;--ease:cubic-bezier(.2,.8,.2,1);--sans:'SUIT Variable',SUIT,-apple-system,'Malgun Gothic',sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--night);color:var(--bone);font-family:var(--sans);-webkit-font-smoothing:antialiased;word-break:keep-all}
 @supports (height:100dvh){html,body,.stage{height:100dvh}}
@@ -41,17 +41,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .content{position:absolute;left:40px;right:40px;top:104px;max-width:480px;z-index:2}
 .tag{font-size:13px;font-weight:700;margin-bottom:14px}
 .raw .tag{color:var(--ember)}.glove .tag{color:var(--cobalt)}
-h2{font-size:clamp(32px,3.6vw,56px);font-weight:800;letter-spacing:-.045em;line-height:1.1}
+h2{font-size:clamp(28px,min(3.6vw,6.2vh),56px);font-weight:800;letter-spacing:-.045em;line-height:1.1}
 .more{display:grid;grid-template-rows:1fr}
 .more > div{overflow:hidden}
 .panel:hover .more,.panel:focus-within .more{grid-template-rows:1fr}
-.sub{margin-top:16px;font-size:15px;line-height:1.7;color:var(--mist);max-width:420px;max-height:6em;transition:opacity .4s,max-height .6s,margin .6s}
+.sub{margin-top:min(16px,1.8vh);font-size:15px;line-height:1.7;color:var(--mist);max-width:420px;max-height:6em;transition:opacity .4s,max-height .6s,margin .6s}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.enter{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;font-size:14px;font-weight:700;border-radius:2px}
+.enter{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;font-size:14px;font-weight:700;border-radius:var(--pill);transition:transform .25s var(--ease)}
+.enter:hover{transform:translateY(-2px)}
 .raw .enter{background:var(--ember);color:#160800}.glove .enter{background:var(--cobalt);color:#050b1a}
 /* 시장 뉴스: 각 사업부 화면의 오른쪽 위 (원자재는 경계선 바로 왼쪽). 3D와 겹치지 않게 맨 위 줄에 둔다 */
 .hnews{position:absolute;inset:0;pointer-events:none}
-.hn{position:absolute;top:21px;display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:13px;color:var(--mist);text-decoration:none;pointer-events:auto;background:rgba(11,13,16,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:2px;transition:background .2s,border-color .2s}
+.hn{position:absolute;top:21px;display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:13px;color:var(--mist);text-decoration:none;pointer-events:auto;background:rgba(11,13,16,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);border-radius:var(--pill);transition:background .2s,border-color .2s}
 .hn:hover{background:rgba(11,13,16,.88);border-color:rgba(255,255,255,.35)}
 .raw-n{right:calc(50% + 24px);max-width:calc(50% - 280px)}
 .glove-n{right:40px;max-width:calc(50% - 80px)}
@@ -117,14 +118,15 @@ h2{font-size:clamp(32px,3.6vw,56px);font-weight:800;letter-spacing:-.045em;line-
 </main>
 
 <script>
-// 모바일은 3D 대신 사진 한 장씩 (가볍고 화질이 좋다)
+// 모바일은 3D를 돌리지 않고 같은 3D를 미리 렌더한 그림 한 장씩 (가볍다)
 const mob = matchMedia('(max-width: 768px)').matches;
 // 3D 스크립트는 한꺼번에 받고(async=false → 넣은 순서대로 실행) 장면은 하나씩 만들어 먼저 된 쪽부터 보이게
 const loadScript = src => new Promise((ok, fail) => { const el = document.createElement('script'); el.src = src; el.async = false; el.onload = ok; el.onerror = fail; document.head.appendChild(el); });
 const nextPaint = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 if (mob) {
-  document.getElementById('glRaw').style.background = '#000 url(/hub/img/m-raw.jpg) center/cover';
-  document.getElementById('glGlove').style.background = '#000 url(/hub/img/m-glove.jpg) center/cover';
+  // 사진 대신 PC와 같은 3D를 미리 렌더한 그림 (samples/render-assets.html로 생성)
+  document.getElementById('glRaw').style.background = 'url(/hub/img/m-raw.webp) center top/cover no-repeat, radial-gradient(ellipse 90% 70% at 50% 40%,#4A2712,#1F120A 70%)';
+  document.getElementById('glGlove').style.background = 'url(/hub/img/m-glove.webp) center top/cover no-repeat, radial-gradient(ellipse 90% 70% at 50% 40%,#14306A,#0A1530 70%)';
 } else {
   Promise.all([...document.querySelectorAll('link[rel=preload][as=script]')].map(l => loadScript(l.href))).then(async () => {
     const lines = [], fitAll = () => lines.forEach(f => f());
@@ -152,12 +154,13 @@ document.querySelectorAll('.hn[data-feed]').forEach(a => {
   }).catch(() => {});
 });
 
-// 3D 장면 배치: 예전 크기(base)를 지키고, 글자에 닿으면 오른쪽 · 아래로 비킨다. 그래도 닿을 때만 줄인다.
+// 3D 장면 배치: 예전 크기(base)를 지키고, 글자에 닿으면 오른쪽으로 비킨다. 그래도 닿을 때만 줄인다.
+// 아래로 내려 자르는 비킴은 화면 전체가 흘러내려 보여 뺐다(2026-11-29).
 // 고정 fy로 두면 글자(고정 px)와 장면(높이 비례)이 화면 높이에 따라 겹치거나 아래가 빈다.
 // 테두리 상자가 아닌 실제 꼭짓점으로 검사해야 아이소메트릭 장면의 빈 위쪽 모서리를 글자 밑에 쓸 수 있다
-const FIT = { bottom: 20, side: 24, gap: 14, minK: 0.8 };
-// [a: 가로 남는 폭 중 오른쪽으로 비키는 비율, d: 아래 가장자리 밖으로 내리는 비율(장면 높이 대비, 앞 모서리만 살짝 잘림)]
-const FIT_MOVES = [[0.5, 0], [0.7, 0], [0.5, 0.06], [0.85, 0], [0.7, 0.06], [1, 0], [0.85, 0.1], [1, 0.1]];
+const FIT = { bottom: 32, side: 24, gap: 14, minK: 0.8 };
+// 가로 남는 폭 중 오른쪽으로 비키는 비율 — 가운데부터
+const FIT_MOVES = [0.5, 0.6, 0.7, 0.85, 1];
 function scenePoints(line) {
   // 카메라 화면 기준(타깃에서 오른쪽 · 위) 좌표, 월드 단위
   const m = new THREE.Matrix4().lookAt(line.camDir, new THREE.Vector3(), new THREE.Vector3(0, 1, 0));
@@ -186,7 +189,7 @@ function fitScene(line, el, content, base) {
   const rects = [...content.querySelectorAll('.tag,h2,.sub,.btns')].map(n => n.getBoundingClientRect()).filter(q => q.height)
     .map(q => [q.left - o.left - FIT.gap, q.right - o.left + FIT.gap, q.bottom - o.top + FIT.gap]);
   const aw = w - 2 * FIT.side;
-  const place = (k, [a, d]) => [FIT.side + (aw - dx * k) * a, h - FIT.bottom - dy * k * (1 - d)];
+  const place = (k, a) => [FIT.side + (aw - dx * k) * a, h - FIT.bottom - dy * k];
   const clear = (k, mv) => {
     const [sx, sy] = place(k, mv);
     for (let i = 0; i < P.xs.length; i++) {
@@ -202,12 +205,12 @@ function fitScene(line, el, content, base) {
   if (!mv) { // 비켜도 닿으면 그때만 줄이되 minK 아래로는 안 줄임(그땐 글자와 조금 겹쳐도 크기 우선)
     let lo = k0 * FIT.minK, hi = k0;
     for (let n = 0; n < 12; n++) { const mid = (lo + hi) / 2; if (move(mid)) lo = mid; else hi = mid; }
-    k = lo; mv = move(k) || [1, 0.1];
+    k = lo; mv = move(k) || 1;
   }
   let [sx, sy] = place(k, mv);
   // 글자 아래 자리보다 장면이 작으면 그 자리의 세로 가운데로 (아래에 붙이면 위가 빈다)
   const textBottom = Math.max(...rects.map(q => q[2]));
-  if (mv[1] === 0 && sy > textBottom) sy = (textBottom + h - FIT.bottom - dy * k) / 2;
+  if (sy > textBottom) sy = (textBottom + h - FIT.bottom - dy * k) / 2;
   line.setView({ size: h / k, fx: (sx - P.x0 * k) / w, fy: (sy + P.y1 * k) / h });
 }
 

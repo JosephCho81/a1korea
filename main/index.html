@@ -13,7 +13,7 @@
 <header class="nav" id="nav">
   <a class="brand" href="#">㈜한국에이원<small>원자재 사업부</small></a>
   <nav class="links">
-    <a href="#process">공정별 원료</a><a href="#items">취급 품목</a><a href="#story">거래 방식</a>
+    <a href="#process">공정별 원료</a><a href="#items">취급 품목</a><a href="#story">원료가 오는 길</a>
     <a class="ext" href="https://glove.a1kor.com">소모품 사업부 ↗</a>
     <a class="cta" href="#contact">문의</a>
   </nav>
@@ -38,7 +38,7 @@
   <div class="gl" id="gl"></div>
   <div class="labels" id="labels"></div>
   <div class="cap" id="cap">
-    <div class="c" data-mode="section"><div class="k">공정별 투입 원료</div><h2>제강 공정마다<br>들어가는 원료</h2><p>저희 품목이 어느 공정에 들어가는지 표시했습니다. 스크롤하면 공정별로 가까이 보여 드립니다.</p></div>
+    <div class="c" data-mode="section"><div class="k">공정별 투입 원료</div><h2>제강 공정마다<br>들어가는 원료</h2><p>저희 품목이 어느 공정에 들어가는지 표시했습니다. 아래 공정을 누르면 가까이 보여 드립니다.</p></div>
     <div class="c" data-mode="hero"><div class="k">㈜한국에이원 원자재 사업부</div><h2 class="hero-h">전기로에서<br>정련까지,<br>제강 원료 종합상사</h2><p>전기로와 정련로에 들어가는 원료를 생산공장에서 직접 들여와 국내 제강사와 합금사에 납품합니다.</p></div>
     <div class="c"><div class="k">전기로</div><h2>철스크랩을 녹이며<br>탄소를 맞춥니다</h2><p>가탄제 소괴탄은 스크랩과 함께 장입하고, 분탄은 노 안으로 불어 넣어 슬래그를 띄웁니다.</p></div>
     <div class="c"><div class="k">출강</div><h2>쇳물을 레이들에<br>옮겨 담습니다</h2><p>전기로를 기울여 바닥 출강구로 쇳물을 쏟습니다. 이때 탈산제와 페로실리콘을 함께 넣어 산소를 먼저 잡습니다.</p></div>
@@ -48,50 +48,40 @@
     <div class="c"><div class="k">알루미늄 · 용해</div><h2>스크랩과 잉곳을<br>반사로에서 녹입니다</h2><p>장입기로 스크랩과 잉곳을 반사로에 넣어 녹이고, 보온로로 옮긴 쇳물에 메탈실리콘을 넣어 실리콘 함량을 맞춥니다.</p></div>
     <div class="c"><div class="k">알루미늄 · 주조</div><h2>정련한 쇳물을<br>잉곳으로 굳힙니다</h2><p>질소를 불어 넣어 가스와 불순물을 빼낸 뒤, 연속 주형에 부어 ADC12 같은 합금 잉곳으로 출하합니다.</p></div>
   </div>
-  <div class="dots" id="dots"></div>
-  <div class="scroll-hint" id="scrollHint" aria-hidden="true"><span class="mouse"></span><span class="swipe"><i></i><i></i></span><span class="t-d">스크롤하면 다음 공정으로 넘어갑니다</span><span class="t-m">위로 밀면 다음 공정으로 넘어갑니다</span></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="제강 공정"><span class="no">01</span></div>
+  <a class="down-hint" href="#items">아래로 내리면 취급 품목 <i aria-hidden="true">↓</i></a>
   <div class="legend"><span class="i">(주)한국에이원 취급품목</span><span class="o">나오는 것</span></div>
 </section>
 
 <section class="items" id="items">
   <div class="items-h">
-    <h2>취급 품목</h2>
+    <h2><span class="no">02</span>취급 품목</h2>
     <p>제강 부원료 4 · 알루미늄 소재 3 · 철강 1<br>품목을 누르면 상세 규격을 볼 수 있습니다.</p>
   </div>
   <div id="rows"></div>
-  <p class="note">사진은 품목 이해를 돕기 위한 참고 이미지입니다.</p>
 </section>
-<div class="peek" id="peek"><img alt=""></div>
 
-<section class="story" id="story">
-  <div class="story-tag">원료가 오는 길</div>
-  <div class="scene">
-    <video src="media/mine.mp4" poster="media/mine.jpg" muted loop playsinline preload="metadata"></video>
-    <div class="c"><div class="w">중국 · 러시아 · 중동 · 미국 · 유럽</div><h2>생산공장과<br>직접 계약합니다</h2><p>에이전트를 거치지 않습니다. 같은 공장과 계속 거래하기 때문에 가격과 규격이 안정적입니다.</p></div>
+<section class="line route" id="story">
+  <div class="gl" id="routeGl"></div>
+  <div class="labels" id="routeLabels"></div>
+  <div class="cap" id="routeCap">
+    <div class="c"><div class="k">원료가 오는 길</div><h2>생산공장에서<br>용해로까지</h2><p>계약 · 선적 · 통관 · 내륙 운송을 한 회사가 이어서 맡습니다. 아래 단계를 누르면 가까이 보여 드립니다.</p></div>
+    <div class="c"><div class="k">중국 · 러시아 · 중동 · 미국 · 유럽</div><h2>생산공장과<br>직접 계약합니다</h2><p>에이전트를 거치지 않습니다. 같은 공장과 계속 거래하기 때문에 가격과 규격이 안정적입니다.</p></div>
+    <div class="c"><div class="k">벌크선 · FCL 컨테이너</div><h2>선적 조건과<br>일정을 맞춥니다</h2><p>CFR · CIF · FOB 조건과 LC · TT 결제를 지원합니다. 선적 서류는 출항 전에 준비합니다.</p></div>
+    <div class="c"><div class="k">국내 항만</div><h2>하역 · 통관 ·<br>서류까지 맡습니다</h2><p>B/L · COO · COA · 패킹리스트를 처리하고, 항만에서 공장까지 내륙 운송을 연결합니다.</p></div>
+    <div class="c"><div class="k">국내 제강사 · 알루미늄 합금사</div><h2>용해로 규격에<br>맞춰 납품합니다</h2><p>표준 그레이드 외에 수요처가 요구하는 별도 규격도 협의합니다. 시세는 Argus · Fastmarkets 기준으로 매일 확인합니다.</p></div>
   </div>
-  <div class="scene">
-    <video src="media/ship.mp4" poster="media/ship.jpg" muted loop playsinline preload="metadata"></video>
-    <div class="c"><div class="w">벌크선 · FCL 컨테이너</div><h2>선적 조건과<br>일정을 맞춥니다</h2><p>CFR · CIF · FOB 조건과 LC · TT 결제를 지원합니다. 선적 서류는 출항 전에 준비합니다.</p></div>
-  </div>
-  <div class="scene">
-    <video src="media/port.mp4" poster="media/port.jpg" muted loop playsinline preload="metadata"></video>
-    <div class="c"><div class="w">국내 항만</div><h2>하역 · 통관 ·<br>서류까지 맡습니다</h2><p>B/L · COO · COA · 패킹리스트를 처리하고, 항만에서 공장까지 내륙 운송을 연결합니다.</p></div>
-  </div>
-  <div class="scene">
-    <video src="media/meltshop.mp4" poster="media/meltshop.jpg" muted loop playsinline preload="metadata"></video>
-    <div class="c"><div class="w">국내 제강사 · 알루미늄 합금사</div><h2>용해로 규격에<br>맞춰 납품합니다</h2><p>표준 그레이드 외에 수요처가 요구하는 별도 규격도 협의합니다. 시세는 Argus · Fastmarkets 기준으로 매일 확인합니다.</p></div>
-  </div>
-  <div class="rail" aria-hidden="true"><div class="on">계약</div><div>선적</div><div>통관</div><div>납품</div></div>
+  <div class="tabs" id="routeTabs" role="tablist" aria-label="원료가 오는 길"><span class="no">03</span></div>
 </section>
 
 <section class="contact" id="contact">
-  <video src="media/night.mp4" poster="media/night.jpg" muted loop playsinline preload="metadata"></video>
+  <div class="sec-k"><span class="no">04</span>문의</div>
   <p>필요한 품목의 사양과 수량을 알려 주세요. 맞는 제품을 찾아 공급해 드립니다.</p>
   <a class="mail" href="mailto:a1@a1kor.com">a1@a1kor.com</a>
   <div class="foot"><span>㈜한국에이원 원자재 사업부</span><span>경기도 김포시 고촌읍 은행영사정로 157</span><span>월–금 10:00–18:00 KST</span></div>
 </section>
 
-<aside class="panel" id="panel" aria-hidden="true" tabindex="-1"></aside>
+<div class="modal" id="panel" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1"></div>
 <div class="scrim" id="scrim"></div>
 
 <script src="js/data.js"></script>
