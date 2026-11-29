@@ -63,7 +63,9 @@ function stage(o) {
   const sec = document.getElementById(o.sec), caps = [...sec.querySelectorAll('.cap .c')], tabs = sec.querySelector('.tabs');
   const st = { step: -1, line: null, auto: !reduce };
   const btns = o.names.map((n, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.textContent = n;
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab');
+    // 번호 탭: 3D 전체 화면의 번호 표시와 같은 번호
+    b.innerHTML = (o.numbered && i ? `<i>${i}</i>` : '') + esc(n);
     b.addEventListener('click', () => { stopAuto(); setStep(i, true); }); tabs.appendChild(b); return b;
   });
   const phs = MOB ? caps.map((_, i) => { const d = document.createElement('div'); d.className = 'ph'; d.style.backgroundImage = `url(media/m/${o.mob}${i}.webp)`; sec.querySelector('.gl').appendChild(d); return d; }) : [];
@@ -74,6 +76,7 @@ function stage(o) {
       ? gsap.fromTo(p, { opacity: p.style.opacity || 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: reduce ? 0 : 0.8, ease: 'power2.out', overwrite: true })
       : gsap.to(p, { opacity: 0, duration: reduce ? 0 : 0.5, overwrite: true }));
     caps.forEach((c, k) => c.classList.toggle('on', k === i));
+    sec.classList.toggle('overview', i === 0);
     btns.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); });
     // 모바일 탭 줄은 가로로 넘친다 → 고른 탭을 가운데로 (scrollIntoView는 페이지까지 세로로 움직여서 안 씀)
     if (MOB) tabs.scrollTo({ left: btns[i].offsetLeft - (tabs.clientWidth - btns[i].offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
@@ -102,13 +105,13 @@ function stage(o) {
 }
 
 const proc = stage({
-  sec: 'process', lib: 'SteelLine', src: 'js/steel-line.js', mob: 's', eager: heroMode,
+  sec: 'process', lib: 'SteelLine', src: 'js/steel-line.js', mob: 's', eager: heroMode, numbered: true,
   names: ['전체', '전기로', '출강', '집진', 'LF 정련', '연주 · 압연', 'Al 용해', 'Al 주조'],
   hashes: ['process', 'eaf', 'tap', 'dust', 'lf', 'cc', 'al-melt', 'al-cast'],
   onLabels(layer, st) {
     layer.querySelectorAll('.sl-label').forEach(el => {
       const step = +el.dataset.step;
-      if (el.classList.contains('sl-st')) {
+      if (el.classList.contains('sl-st') || el.classList.contains('sl-no')) {
         el.setAttribute('role', 'button'); el.tabIndex = 0;
         const go = () => { st.stopAuto(); st.setStep(step, true); };
         el.addEventListener('click', go); el.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });

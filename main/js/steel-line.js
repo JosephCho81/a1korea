@@ -18,7 +18,8 @@
   function mount(container, labelLayer, opts = {}) {
     const lowPower = innerWidth < 760;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, lowPower ? 1.5 : 2));
+    // maxDpr · shadowSize: 허브처럼 반쪽 칸에 띄울 때 첫 표시를 가볍게
+    renderer.setPixelRatio(Math.min(devicePixelRatio, opts.maxDpr || (lowPower ? 1.5 : 2)));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.78;
@@ -37,7 +38,8 @@
     const sun = new THREE.DirectionalLight(0xfff2e2, 1.4);
     sun.position.set(34, 58, 26); sun.target.position.set(2, 0, 2); scene.add(sun.target);
     sun.castShadow = true;
-    sun.shadow.mapSize.set(lowPower ? 2048 : 4096, lowPower ? 2048 : 4096);
+    const shadowSize = opts.shadowSize || (lowPower ? 2048 : 4096);
+    sun.shadow.mapSize.set(shadowSize, shadowSize);
     Object.assign(sun.shadow.camera, { left: -62, right: 62, top: 50, bottom: -50, near: 1, far: 180 });
     sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
     scene.add(sun);
@@ -577,7 +579,15 @@
       { k: 'st', text: '보온로 · 성분 조정', p: [6.2, 0.6, AZ + 1.6], step: 6, dy: 40 },
       { k: 'st', text: '탈가스 정련', p: [9.6, 5.0, AZ], step: 7 },
       { k: 'st', text: '잉곳 주조', p: [16, 3.4, AZ], step: 7 },
-      { k: 'out', text: 'ADC12 합금 잉곳', p: [22.7, 1.6, AZ + 1.4], step: 7 }
+      { k: 'out', text: 'ADC12 합금 잉곳', p: [22.7, 1.6, AZ + 1.4], step: 7 },
+      // 전체(0단계)에서는 이름 대신 공정 번호만 — 글자 20여 개가 한꺼번에 떠 어지러웠다(2026-11-29). 번호 = 탭 순서
+      { k: 'no', text: '1', p: [-14, 14.6, -5.5], step: 1 },
+      { k: 'no', text: '2', p: [-15.4, 3.0, 0.8], step: 2 },
+      { k: 'no', text: '3', p: [2.6, 8.6, -10.6], step: 3 },
+      { k: 'no', text: '4', p: [-2, 7.6, 1.2], step: 4 },
+      { k: 'no', text: '5', p: [12.5, 5.4, 3.0], step: 5 },
+      { k: 'no', text: '6', p: [-5.5, 6.4, AZ], step: 6 },
+      { k: 'no', text: '7', p: [16, 3.4, AZ], step: 7 }
     ] : []).map(l => {
       const el = document.createElement('div');
       el.className = 'sl-label sl-' + l.k; el.textContent = l.text; el.dataset.step = l.step;
@@ -763,7 +773,7 @@
         if (!l.half) l.half = l.el.offsetWidth / 2;
         const x = Math.min(w - l.half - 8, Math.max(l.half + 8, (v.x * 0.5 + 0.5) * w)), y = (-v.y * 0.5 + 0.5) * h + (l.dy || 0);
         // 왼쪽(모바일은 아래쪽) 설명 문구 영역에 들어간 라벨은 숨긴다
-        const hide = labelsOff || (mob ? y > h * 0.56 : x - l.half < w * 0.36);
+        const hide = labelsOff || (mob ? y > h * 0.56 : x - l.half < w * 0.36) || ((l.k === 'no') !== (activeStep === 0));
         l.el.style.opacity = hide ? '0' : ''; l.el.style.pointerEvents = hide ? 'none' : '';
         l.el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
         l.el.style.visibility = (v.x < -1.1 || v.x > 1.1 || v.y < -1.1 || v.y > 1.1) ? 'hidden' : 'visible';

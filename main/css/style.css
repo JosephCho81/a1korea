@@ -53,6 +53,11 @@ video,img{display:block}
 .sl-in::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ember);margin-right:8px;flex:none}
 .sl-out{display:flex;align-items:center;border:1px solid rgba(238,240,241,.5);color:var(--bone);padding:4px 11px;background:rgba(11,13,16,.55)}
 .route .sl-in,.route .sl-out{cursor:pointer}
+/* 전체 화면 공정 번호: 도면의 번호 표기처럼 원 안 숫자 */
+.sl-no{width:30px;height:30px;display:grid;place-items:center;padding:0;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--night);background:var(--bone);box-shadow:0 0 0 4px rgba(238,240,241,.18);cursor:pointer;transition:opacity .5s var(--ease),box-shadow .25s}
+.sl-no:hover{box-shadow:0 0 0 7px rgba(255,122,42,.35)}
+.line.overview .legend{opacity:0}
+.legend{transition:opacity .4s}
 .sl-label button{color:inherit;font:inherit;padding:0;border-radius:4px;transition:color .2s}
 .sl-label button:hover{color:var(--ember)}
 .sl-label i{font-style:normal;color:var(--fog);white-space:pre}
@@ -79,6 +84,7 @@ video,img{display:block}
 .tabs button{flex:none;padding:8px 14px;font-size:13px;font-weight:600;color:var(--fog);border-radius:var(--pill);transition:color .25s,background .3s var(--ease)}
 .tabs button:hover{color:var(--bone)}
 .tabs button.on{color:var(--night);background:var(--bone)}
+.tabs button i{font-style:normal;font-family:var(--mono);font-size:11px;margin-right:6px;opacity:.6}
 .down-hint{position:absolute;left:50%;bottom:76px;z-index:5;transform:translateX(-50%);padding:10px 16px;font-size:12px;font-weight:600;color:var(--mist);opacity:.65;transition:opacity .25s}
 .down-hint:hover{opacity:1}
 .down-hint i{display:inline-block;font-style:normal;animation:nudge 1.8s var(--ease) infinite}

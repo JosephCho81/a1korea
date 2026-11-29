@@ -12,7 +12,7 @@
   function mount(container, opts = {}) {
     const lowPower = innerWidth < 760;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, lowPower ? 1.5 : 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, opts.maxDpr || (lowPower ? 1.5 : 2)));
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.8;

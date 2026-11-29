@@ -83,6 +83,8 @@ h2{font-size:clamp(28px,min(3.6vw,6.2vh),56px);font-weight:800;letter-spacing:-.
   .hn em{display:none}
   .raw-n span{display:block}
 }
+/* 낮은 화면(PC)은 설명 두 줄을 빼서 3D 자리를 만든다 — 1536×695에서 글자가 높이의 53%를 차지해 3D가 88%로 줄었었다 */
+@media (min-width:769px) and (max-height:800px){.sub{display:none}}
 @media (prefers-reduced-motion:reduce){.panel,.divider,.more{transition:none}}
 </style>
 </head>
@@ -132,9 +134,9 @@ if (mob) {
     const lines = [], fitAll = () => lines.forEach(f => f());
     const add = (line, id, base) => { const el = document.getElementById(id), f = () => fitScene(line, el, el.parentNode.querySelector('.content'), base); lines.push(f); f(); };
     // base = 예전 고정 크기(size). 이보다 작게 줄이지 않는 게 기본이고, 글자에 닿으면 비키기부터 한다
-    add(SteelLine.mount(document.getElementById('glRaw'), null, { view: { t: [6, 2, 4], size: 94, fx: 0.5, fy: 0.76 } }), 'glRaw', 94);
+    add(SteelLine.mount(document.getElementById('glRaw'), null, { view: { t: [6, 2, 4], size: 94, fx: 0.5, fy: 0.76 }, maxDpr: 1.5, shadowSize: 2048 }), 'glRaw', 94);
     await nextPaint();
-    const glove = GloveLine.mount(document.getElementById('glGlove'), { view: { t: [1.2, 1.6, -0.4], size: 35, fx: 0.5, fy: 0.68 } });
+    const glove = GloveLine.mount(document.getElementById('glGlove'), { view: { t: [1.2, 1.6, -0.4], size: 35, fx: 0.5, fy: 0.68 }, maxDpr: 1.5 });
     add(glove, 'glGlove', 35);
     document.querySelector('.glove').addEventListener('mouseenter', () => glove.setSpeed(1.8));
     document.querySelector('.glove').addEventListener('mouseleave', () => glove.setSpeed(1));
@@ -158,7 +160,7 @@ document.querySelectorAll('.hn[data-feed]').forEach(a => {
 // 아래로 내려 자르는 비킴은 화면 전체가 흘러내려 보여 뺐다(2026-11-29).
 // 고정 fy로 두면 글자(고정 px)와 장면(높이 비례)이 화면 높이에 따라 겹치거나 아래가 빈다.
 // 테두리 상자가 아닌 실제 꼭짓점으로 검사해야 아이소메트릭 장면의 빈 위쪽 모서리를 글자 밑에 쓸 수 있다
-const FIT = { bottom: 32, side: 24, gap: 14, minK: 0.8 };
+const FIT = { bottom: 32, side: 24, gap: 14, minK: 0.8, maxK: 1.1 };
 // 가로 남는 폭 중 오른쪽으로 비키는 비율 — 가운데부터
 const FIT_MOVES = [0.5, 0.6, 0.7, 0.85, 1];
 function scenePoints(line) {
@@ -200,7 +202,7 @@ function fitScene(line, el, content, base) {
   };
   const move = k => FIT_MOVES.find(mv => clear(k, mv));
   // 예전 크기, 단 칸 폭은 넘지 않게
-  const k0 = Math.min(aw / dx, h / base);
+  const k0 = Math.min(aw / dx, h / base * FIT.maxK);
   let k = k0, mv = move(k);
   if (!mv) { // 비켜도 닿으면 그때만 줄이되 minK 아래로는 안 줄임(그땐 글자와 조금 겹쳐도 크기 우선)
     let lo = k0 * FIT.minK, hi = k0;
