@@ -24,6 +24,7 @@ video,img{display:block}
 .links a{color:var(--mist);transition:color .2s}
 .links a:hover{color:var(--bone)}
 .links .ext{color:var(--fog)}
+.links .ext i{font-style:normal}
 .links .cta{padding:8px 16px;border:1px solid rgba(255,255,255,.25);border-radius:var(--pill);color:var(--bone)}
 
 /* 히어로 (?hero=video 일 때만) */
@@ -154,8 +155,10 @@ video,img{display:block}
 .ph{position:absolute;left:0;right:0;top:0;height:66%;background:center 45%/cover no-repeat;opacity:0}
 .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--night) 0,rgba(11,13,16,0) 30%)}
 @media (max-width:760px){
+  .links .ext i{display:none}
   .nav{padding:16px 18px}
-  .links a:not(.cta){display:none}
+  .links{gap:16px}
+  .links a:not(.cta):not(.ext){display:none}
   .hero-in{left:18px;right:18px;grid-template-columns:1fr;gap:28px}
   .meta{min-width:0;gap:12px}
   .meta b{font-size:15px}
@@ -187,3 +190,4 @@ video,img{display:block}
 @media (prefers-reduced-motion:reduce){
   .hero h1 .l i{transform:none}.hero p,.meta{opacity:1}
 }
+@media (max-width:370px){.brand small{display:none}}
