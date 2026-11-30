@@ -146,6 +146,9 @@ video,img{display:block}
 .contact a.mail{display:inline-block;margin-top:16px;font-size:clamp(30px,4.4vw,64px);font-weight:800;letter-spacing:-.055em;line-height:1;transition:color .3s}
 .contact a.mail:hover{color:var(--ember)}
 .foot{margin-top:auto;padding-top:80px;display:flex;flex-wrap:wrap;gap:12px 40px;font-size:13px;color:var(--fog)}
+.sites{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;font-weight:600}
+.sites a{color:var(--mist);transition:color .2s}
+.sites a:hover{color:var(--bone)}
 
 /* 모바일: 3D 대신 같은 3D를 단계마다 미리 렌더한 그림 */
 .ph{position:absolute;left:0;right:0;top:0;height:66%;background:center 45%/cover no-repeat;opacity:0}

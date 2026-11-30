@@ -7,6 +7,7 @@ nav.solid{background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-ba
 .nav-links{display:flex;gap:28px;list-style:none;font-size:14px;font-weight:600;}
 .nav-links a{opacity:.85;transition:opacity .2s;}
 .nav-links a:hover{opacity:1;}
+.nav-links .ext a{opacity:.6;}
 .drawer-only{display:none;}
 .nav-r{display:flex;align-items:center;gap:10px;}
 .buy{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border:1.5px solid currentColor;border-radius:99px;font-size:14px;font-weight:700;white-space:nowrap;transition:background .25s,color .25s;}
@@ -16,3 +17,7 @@ nav.solid .buy{background:var(--ink);border-color:var(--ink);color:#fff;}
 /* 납품 문의 전화 버튼 */
 .tel{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:99px;background:var(--yellow);color:var(--ink);font-size:14px;font-weight:800;white-space:nowrap;}
 .tel small{font-size:12px;font-weight:700;opacity:.7;}
+/* 좁은 PC: 메뉴가 두 줄로 꺾이지 않게 간격·전화 라벨을 줄이고, 더 좁으면 원자재 링크는 푸터로 */
+.nav-links a{white-space:nowrap;}
+@media (min-width:901px) and (max-width:1100px){.nav-links{gap:18px;}.tel small{display:none;}}
+@media (min-width:901px) and (max-width:1000px){.nav-links .ext{display:none;}}
