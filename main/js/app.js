@@ -40,7 +40,7 @@ const ITEMS = [
   ['steel', '철강 제품 · EAF Dust', '형강 · 철근 · 후판', '국내 · 중동', 'steel']
 ];
 // 두 사진을 좌우로 붙인 그림은 PC 팝업(세로로 긴 칸)에서 양쪽이 반씩 잘려, 위아래로 붙인 -v 사본을 쓴다. 모바일(가로 16:9)은 원본
-const TALL_IMG = new Set(['steel']);
+const TALL_IMG = new Set(['steel', 'deox']);
 const ITEM = Object.fromEntries(ITEMS.map(([k, n, s, o, img]) => [k, { n, img }]));
 // 품목 → 대표 투입 공정(3D 단계), 공정 → 그 공정 원료
 const ITEM_STEP = { recarb_lump: 1, recarb_pow: 1, deox: 2, fesi: 2, steel: 5, alscrap: 6, simet: 6, alingot: 6 };
