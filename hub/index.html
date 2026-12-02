@@ -183,7 +183,15 @@ function scenePoints(line) {
     const pos = o.geometry.attributes.position, step = Math.max(1, Math.floor(pos.count / 4000));
     for (let i = 0; i < pos.count; i += step) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); add(); }
   });
-  return { xs, ys, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  // 글자와 닿는지는 각 가로 위치의 가장 위 꼭짓점만 보면 된다 — 수만 개를 매번 검사하면 제강 배치에 0.6초 넘게 걸렸다.
+  // 칸마다 가장 위 점을 칸 양 끝 x에 둬서 칸 안 어느 점보다 넓게(안전하게) 검사한다
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (let i = 0; i < xs.length; i++) { x0 = Math.min(x0, xs[i]); x1 = Math.max(x1, xs[i]); y0 = Math.min(y0, ys[i]); y1 = Math.max(y1, ys[i]); }
+  const N = 400, bw = (x1 - x0) / N || 1, top = new Float64Array(N).fill(-Infinity);
+  for (let i = 0; i < xs.length; i++) { const b = Math.min(N - 1, Math.floor((xs[i] - x0) / bw)); if (ys[i] > top[b]) top[b] = ys[i]; }
+  const sx = [], sy = [];
+  for (let b = 0; b < N; b++) if (top[b] > -Infinity) sx.push(x0 + b * bw, x0 + (b + 1) * bw), sy.push(top[b], top[b]);
+  return { xs: sx, ys: sy, x0, x1, y0, y1 };
 }
 function fitScene(line, el, content, base) {
   const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
