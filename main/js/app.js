@@ -41,6 +41,7 @@ const ITEMS = [
 ];
 // 두 사진을 좌우로 붙인 그림은 PC 팝업(세로로 긴 칸)에서 양쪽이 반씩 잘려, 위아래로 붙인 -v 사본을 쓴다. 모바일(가로 16:9)은 원본
 const TALL_IMG = new Set(['steel', 'deox']);
+const WHOLE_IMG = new Set(['deox']);
 const ITEM = Object.fromEntries(ITEMS.map(([k, n, s, o, img]) => [k, { n, img }]));
 // 품목 → 대표 투입 공정(3D 단계), 공정 → 그 공정 원료
 const ITEM_STEP = { recarb_lump: 1, recarb_pow: 1, deox: 2, fesi: 2, steel: 5, alscrap: 6, simet: 6, alingot: 6 };
@@ -171,7 +172,7 @@ function openItem(k) {
   if (!modalOpen()) lastFocus = document.activeElement;
   const step = ITEM_STEP[k];
   modal.innerHTML = `<button class="x" type="button" aria-label="닫기">×</button>
-    <figure><picture>${TALL_IMG.has(k) ? `<source media="(min-width: 761px)" srcset="media/img/${ITEM[k].img}-v.jpg">` : ''}<img src="media/img/${ITEM[k].img}.jpg" alt=""></picture><figcaption>참고 이미지</figcaption></figure>
+    <figure${WHOLE_IMG.has(k) ? ' class="whole"' : ''}><picture>${TALL_IMG.has(k) ? `<source media="(min-width: 761px)" srcset="media/img/${ITEM[k].img}-v.jpg">` : ''}<img src="media/img/${ITEM[k].img}.jpg" alt=""></picture><figcaption>참고 이미지</figcaption></figure>
     <div class="b"><div class="hd"><img class="ico" src="media/icon/${k}.webp" alt=""><div><div class="cat">${esc(d.cat)}</div><h3>${esc(d.name)}</h3><div class="org">원산지 · ${esc(d.origin)}</div></div></div>
     <p class="desc">${esc(d.desc)}</p>
     <h4>규격</h4><dl>${d.specs.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
