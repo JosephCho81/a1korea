@@ -48,3 +48,13 @@
   .dock a.kakao{background:#FEE500;color:#191919;}
   footer{padding-bottom:110px;}
 }
+
+/* 좁은 폰(360px대)에서 로고 글자가 납품 문의 · 구매하기 버튼 밑으로 겹쳐 — 간격 · 크기만 줄인다 */
+@media (max-width:420px){
+  .nav-r{gap:6px;}
+  .tel{padding:8px 10px;}
+  .buy{padding:8px 11px;}
+  .buy span{display:none;}
+  .nav-logo{gap:7px;}
+  .nav-logo b{font-size:17px;}
+}
